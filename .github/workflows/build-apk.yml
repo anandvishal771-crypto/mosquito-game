@@ -32,7 +32,7 @@ jobs:
         run: npm run build:app
 
       - name: Generate Android app icon
-        run: npx @capacitor/assets generate --iconBackgroundColor '#f6f7f9' --iconBackgroundColorDark '#14171d' --android
+        run: npx @capacitor/assets generate --iconPath icon.png --iconBackgroundColor '#f6f7f9' --android
 
       - name: Assemble Debug APK
         working-directory: android
