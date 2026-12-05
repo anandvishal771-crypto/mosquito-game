@@ -42,26 +42,29 @@
       touch-action: none;
     }
 
-    /* Fullscreen Intro Image Screen with watermark hidden */
+    /* Fullscreen Intro Image Screen */
     #intro-screen {
       position: absolute;
       inset: 0;
-      z-index: 35;
+      z-index: 60;
       background: #101216;
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
       overflow: hidden;
+      pointer-events: auto;
     }
 
     #intro-screen.hidden {
       display: none;
+      pointer-events: none;
     }
 
     .intro-img-wrap {
       position: absolute;
       inset: 0;
       overflow: hidden;
+      pointer-events: none;
     }
 
     #intro-bg-img {
@@ -70,6 +73,7 @@
       object-fit: cover;
       object-position: center top;
       display: block;
+      pointer-events: none;
     }
 
     .intro-bottom-mask {
@@ -90,11 +94,12 @@
 
     .intro-actions {
       position: relative;
-      z-index: 2;
+      z-index: 5;
       padding: 20px 24px 24px;
       display: flex;
       flex-direction: column;
       gap: 12px;
+      pointer-events: auto;
     }
 
     .intro-credit {
@@ -106,6 +111,7 @@
       margin-top: 4px;
       transform-origin: center center;
       animation: zoomOutToBottom 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      pointer-events: none;
     }
 
     @keyframes zoomOutToBottom {
@@ -124,7 +130,6 @@
       }
     }
 
-    /* Persistent black credit at bottom center throughout gameplay */
     #gameplay-footer-credit {
       position: absolute;
       bottom: 8px;
@@ -345,6 +350,10 @@
     }
 
     .btn-green {
+      position: relative;
+      z-index: 6;
+      pointer-events: auto;
+      touch-action: manipulation;
       width: 100%;
       padding: 14px 16px;
       border: none;
@@ -358,6 +367,10 @@
     }
 
     .btn-dark {
+      position: relative;
+      z-index: 6;
+      pointer-events: auto;
+      touch-action: manipulation;
       width: 100%;
       padding: 13px 16px;
       border: none;
@@ -378,9 +391,10 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      z-index: 40;
+      z-index: 70;
       padding: 24px;
       text-align: center;
+      pointer-events: auto;
     }
 
     #closed-screen.active {
@@ -399,22 +413,22 @@
         <div class="intro-bottom-mask"></div>
       </div>
       <div class="intro-actions">
-        <button id="intro-play-btn" class="btn-green">▶ Play Game</button>
-        <button id="intro-exit-btn" class="btn-dark">✕ Exit Game</button>
+        <button id="intro-play-btn" type="button" class="btn-green" onclick="beginGameplayFromIntro()">▶ Play Game</button>
+        <button id="intro-exit-btn" type="button" class="btn-dark" onclick="exitToHomeScreen()">✕ Exit Game</button>
         <div id="intro-credit-el" class="intro-credit">Made by Vishal Anand</div>
       </div>
     </div>
 
     <div class="hud-top">
       <div class="hud-row">
-        <button id="close-btn" class="icon-btn" title="Close Game">✕</button>
+        <button id="close-btn" type="button" class="icon-btn" title="Close Game" onclick="showClosedScreen()">✕</button>
 
         <div id="score-box">
           <div id="current-score">0</div>
           <div id="best-score">BEST 108</div>
         </div>
 
-        <button id="pause-btn" class="icon-btn" title="Pause Game">❚❚</button>
+        <button id="pause-btn" type="button" class="icon-btn" title="Pause Game">❚❚</button>
       </div>
 
       <div class="health-bar-wrap" title="Health">
@@ -434,7 +448,7 @@
             <div class="meme-tag">Paused</div>
           </div>
         </div>
-        <button id="resume-btn" class="btn-green">▶ Khel Le Bsdk</button>
+        <button id="resume-btn" type="button" class="btn-green">▶ Khel Le Bsdk</button>
       </div>
     </div>
 
@@ -447,15 +461,15 @@
           </div>
         </div>
         <div class="meme-meta" id="overlay-score-text">Final Score: 0 • Best: 108</div>
-        <button id="restart-gameover-btn" class="btn-green" style="margin-bottom: 10px;">▶ Play Again</button>
-        <button id="exit-btn" class="btn-dark">Chala Ja Bsdk</button>
+        <button id="restart-gameover-btn" type="button" class="btn-green" style="margin-bottom: 10px;">▶ Play Again</button>
+        <button id="exit-btn" type="button" class="btn-dark" onclick="exitToHomeScreen()">Chala Ja Bsdk</button>
       </div>
     </div>
 
     <div id="closed-screen">
       <div class="card">
         <div class="meme-meta">Game Closed</div>
-        <button id="close-game-btn" class="btn-green">✕ Close Game</button>
+        <button id="close-game-btn" type="button" class="btn-green" onclick="openIntroFromClosedScreen()">✕ Close Game</button>
       </div>
     </div>
   </div>
@@ -492,33 +506,6 @@
     const resumeBtn = document.getElementById("resume-btn");
     const restartGameOverBtn = document.getElementById("restart-gameover-btn");
     const exitBtn = document.getElementById("exit-btn");
-
-    function exitToHomeScreen() {
-      clearIntroTimers();
-      isClosed = true;
-      isPaused = true;
-      isAiming = false;
-      isOverlayOpen = false;
-      stopAllTracks();
-
-      const capApp = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
-      if (capApp && typeof capApp.exitApp === "function") {
-        capApp.exitApp();
-        return;
-      }
-
-      try {
-        if (navigator.app && typeof navigator.app.exitApp === "function") {
-          navigator.app.exitApp();
-          return;
-        }
-      } catch (e) {}
-
-      try {
-        window.open("", "_self");
-        window.close();
-      } catch (e) {}
-    }
 
     const introImageCandidates = [
       "1000266151.jpg",
@@ -763,4 +750,1239 @@
       activeMaccharTrack = nextTrack;
       const gainVal = computeProximityGain();
       nextTrack.volume = Math.max(0.05, Math.min(1, gainVal));
-      nextTrack.loop = fa
+      nextTrack.loop = false;
+
+      nextTrack.onended = () => {
+        if (
+          soundEnabled &&
+          !isIntroImageActive &&
+          introFinished &&
+          !isPaused &&
+          !isOverlayOpen &&
+          !isGameOver &&
+          !isClosed &&
+          isMosquitoActiveOnScreen
+        ) {
+          playRandomMaccharClipForHover();
+        }
+      };
+
+      try {
+        nextTrack.currentTime = 0;
+        const p = nextTrack.play();
+        if (p && typeof p.catch === "function") {
+          p.catch(() => {});
+        }
+      } catch (e) {}
+    }
+
+    setInterval(() => {
+      if (
+        !soundEnabled ||
+        isIntroImageActive ||
+        !introFinished ||
+        isPaused ||
+        isOverlayOpen ||
+        isGameOver ||
+        isClosed ||
+        !isMosquitoActiveOnScreen
+      ) {
+        return;
+      }
+      ensureAudioContext();
+      if (!activeMaccharTrack || activeMaccharTrack.paused || activeMaccharTrack.ended) {
+        playRandomMaccharClipForHover();
+      }
+    }, 450);
+
+    function playOneShotTrack(track) {
+      if (!soundEnabled || !track || isClosed) return;
+      try {
+        track.loop = false;
+        track.volume = 1.0;
+        track.pause();
+        track.currentTime = 0;
+        const p = track.play();
+        if (p && typeof p.catch === "function") {
+          p.catch(() => {});
+        }
+      } catch (e) {}
+    }
+
+    function playGunAudio() {
+      playOneShotTrack(audioFiles.gun);
+    }
+
+    function playRandomAmitabhKill() {
+      const pick = Math.random() < 0.5 ? audioFiles.amitabh1 : audioFiles.amitabh2;
+      playOneShotTrack(pick);
+    }
+
+    function stopAllTracks() {
+      stopMaccharPlayback();
+      Object.values(audioFiles).forEach((track) => {
+        try {
+          track.loop = false;
+          track.pause();
+        } catch (e) {}
+      });
+    }
+
+    function resizeCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = rect.width;
+      height = rect.height;
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (!mosquito.entering) {
+        clampMosquito();
+      }
+    }
+
+    function updateHealthBar() {
+      const pct = Math.max(0, Math.min(100, (health / MAX_HEALTH) * 100));
+      healthBarFillEl.style.width = pct + "%";
+
+      const ratio = pct / 100;
+      let r, g, b;
+      if (ratio > 0.5) {
+        const t = (ratio - 0.5) * 2;
+        r = Math.round(235 - t * 196);
+        g = Math.round(195 - t * 1);
+        b = Math.round(45 + t * 31);
+      } else {
+        const t = ratio * 2;
+        r = Math.round(224 + t * 11);
+        g = Math.round(49 + t * 146);
+        b = Math.round(49 - t * 4);
+      }
+      healthBarFillEl.style.backgroundColor = `rgb(${r}, ${g}, ${b})`;
+    }
+
+    function updateHud() {
+      currentScoreEl.textContent = score;
+      bestScoreEl.textContent = "BEST " + bestScore;
+      updateHealthBar();
+    }
+
+    function clampMosquito() {
+      const minX = 44;
+      const maxX = Math.max(minX + 12, width - 44);
+      const minY = 105;
+      const maxY = Math.max(minY + 12, height - 250);
+      mosquito.x = Math.max(minX, Math.min(maxX, mosquito.x));
+      mosquito.y = Math.max(minY, Math.min(maxY, mosquito.y));
+    }
+
+    function spawnMosquito() {
+      stopMaccharPlayback();
+
+      const speedBoost = 1 + Math.min(score * 0.014, 0.55);
+      const minX = 52;
+      const maxX = Math.max(minX + 24, width - 52);
+
+      const safeTopMinY = 115;
+      const safeTopMaxY = Math.max(safeTopMinY + 60, height - 340);
+
+      mosquito.entryTargetX = minX + Math.random() * Math.max(60, maxX - minX);
+      mosquito.entryTargetY = safeTopMinY + Math.random() * Math.max(40, safeTopMaxY - safeTopMinY);
+
+      const edges = ["top", "upper-left", "upper-right"];
+      const edge = edges[Math.floor(Math.random() * edges.length)];
+
+      if (edge === "upper-left") {
+        mosquito.x = -36;
+        mosquito.y = safeTopMinY + Math.random() * Math.max(30, (safeTopMaxY - safeTopMinY) * 0.75);
+      } else if (edge === "upper-right") {
+        mosquito.x = width + 36;
+        mosquito.y = safeTopMinY + Math.random() * Math.max(30, (safeTopMaxY - safeTopMinY) * 0.75);
+      } else {
+        mosquito.x = minX + Math.random() * Math.max(60, maxX - minX);
+        mosquito.y = -36;
+      }
+
+      const dx = mosquito.entryTargetX - mosquito.x;
+      const dy = mosquito.entryTargetY - mosquito.y;
+      const dist = Math.hypot(dx, dy) || 1;
+      const entrySpeed = (210 + Math.random() * 55) * speedBoost;
+
+      mosquito.vx = (dx / dist) * entrySpeed;
+      mosquito.vy = (dy / dist) * entrySpeed;
+      mosquito.entering = true;
+      mosquito.entryScale = 1;
+      mosquito.turnTimer = 0.7;
+
+      isMosquitoActiveOnScreen = true;
+      if (!isIntroImageActive && introFinished) {
+        playRandomMaccharClipForHover();
+      }
+    }
+
+    function clearIntroTimers() {
+      if (introFadeTimeout) {
+        clearTimeout(introFadeTimeout);
+        introFadeTimeout = null;
+      }
+      if (introDoneTimeout) {
+        clearTimeout(introDoneTimeout);
+        introDoneTimeout = null;
+      }
+    }
+
+    function startBannerSequence() {
+      clearIntroTimers();
+      introFinished = false;
+
+      hintBannerEl.classList.remove("hidden");
+      hintBannerEl.classList.remove("fading");
+
+      introFadeTimeout = setTimeout(() => {
+        if (isClosed) return;
+        hintBannerEl.classList.add("fading");
+      }, 950);
+
+      introDoneTimeout = setTimeout(() => {
+        if (isClosed) return;
+        hintBannerEl.classList.add("hidden");
+        introFinished = true;
+        if (!isPaused && !isOverlayOpen && !isGameOver) {
+          playRandomMaccharClipForHover();
+        }
+      }, 1650);
+    }
+
+    function replayIntroCreditZoom() {
+      introCreditEl.style.animation = "none";
+      void introCreditEl.offsetWidth;
+      introCreditEl.style.animation = "zoomOutToBottom 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards";
+    }
+
+    function beginGameplayFromIntro() {
+      ensureAudioContext();
+      isIntroImageActive = false;
+      introScreenEl.classList.add("hidden");
+      resetGame(false);
+    }
+
+    function resetGame(showIntroImage = false) {
+      score = 0;
+      health = MAX_HEALTH;
+      touchCooldown = 0;
+      isPaused = false;
+      isOverlayOpen = false;
+      isGameOver = false;
+      isClosed = false;
+      isAiming = false;
+      attackPulseTimer = 0;
+      attackLift = 0;
+
+      waterStream = null;
+      hitRings = [];
+      particles = [];
+      lingeringSprays = [];
+      popups = [];
+
+      closedScreenEl.classList.remove("active");
+      pauseOverlay.classList.remove("active");
+      timeOverlay.classList.remove("active");
+      updateHud();
+      spawnMosquito();
+
+      if (showIntroImage) {
+        isIntroImageActive = true;
+        introFinished = false;
+        hintBannerEl.classList.add("hidden");
+        introScreenEl.classList.remove("hidden");
+        replayIntroCreditZoom();
+      } else {
+        isIntroImageActive = false;
+        introScreenEl.classList.add("hidden");
+        startBannerSequence();
+      }
+    }
+
+    function showClosedScreen() {
+      clearIntroTimers();
+      isClosed = true;
+      isPaused = true;
+      isAiming = false;
+      isOverlayOpen = false;
+      stopAllTracks();
+      introScreenEl.classList.add("hidden");
+      pauseOverlay.classList.remove("active");
+      timeOverlay.classList.remove("active");
+      closedScreenEl.classList.add("active");
+    }
+
+    function openIntroFromClosedScreen() {
+      isClosed = false;
+      closedScreenEl.classList.remove("active");
+      isIntroImageActive = true;
+      introFinished = false;
+      hintBannerEl.classList.add("hidden");
+      introScreenEl.classList.remove("hidden");
+      replayIntroCreditZoom();
+    }
+
+    function exitToHomeScreen() {
+      clearIntroTimers();
+      isClosed = true;
+      isPaused = true;
+      isAiming = false;
+      isOverlayOpen = false;
+      stopAllTracks();
+
+      try {
+        if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App && typeof window.Capacitor.Plugins.App.exitApp === "function") {
+          window.Capacitor.Plugins.App.exitApp();
+          return;
+        }
+      } catch (e) {}
+
+      try {
+        if (window.Capacitor && typeof window.Capacitor.registerPlugin === "function") {
+          const AppPlugin = window.Capacitor.registerPlugin("App");
+          if (AppPlugin && typeof AppPlugin.exitApp === "function") {
+            AppPlugin.exitApp();
+            return;
+          }
+        }
+      } catch (e) {}
+
+      try {
+        if (navigator && navigator.app && typeof navigator.app.exitApp === "function") {
+          navigator.app.exitApp();
+          return;
+        }
+      } catch (e) {}
+
+      try {
+        window.open("", "_self");
+        window.close();
+      } catch (e) {}
+    }
+
+    function getHandOrigin() {
+      const baseX = Math.max(24, width * 0.11);
+      const baseY = height - 190;
+      const hipX = baseX + 146;
+      const hipY = baseY + 62;
+      const leftLegEndY = baseY + 92;
+      return {
+        x: hipX + 26,
+        y: (hipY + leftLegEndY) * 0.5 - attackLift
+      };
+    }
+
+    function getCurrentAimAngle(handX, handY) {
+      let targetX = mosquito.x;
+      let targetY = mosquito.y;
+      if (isAiming) {
+        targetX = aimX;
+        targetY = aimY;
+      } else if (waterStream && waterStream.alpha > 0) {
+        targetX = waterStream.x2;
+        targetY = waterStream.y2;
+      }
+      return Math.atan2(targetY - handY, targetX - handX);
+    }
+
+    function getStreamOrigin() {
+      const hand = getHandOrigin();
+      const angle = getCurrentAimAngle(hand.x, hand.y);
+      const tipDist = 27;
+      return {
+        x: hand.x + Math.cos(angle) * tipDist,
+        y: hand.y + Math.sin(angle) * tipDist
+      };
+    }
+
+    function getAimRayEnd(ox, oy, px, py) {
+      let dx = px - ox;
+      let dy = py - oy;
+      const len = Math.hypot(dx, dy);
+      if (len < 4) {
+        dx = 0;
+        dy = -1;
+      } else {
+        dx /= len;
+        dy /= len;
+      }
+      const dist = Math.hypot(width, height) * 1.15;
+      return {
+        x: ox + dx * dist,
+        y: oy + dy * dist
+      };
+    }
+
+    function spawnLingeringSprayAndBloodSplashes(x, y) {
+      const blueColors = ["#3b9ae1", "#56b4f2", "#8fd3ff"];
+      const bloodColors = ["#c92424", "#e03131", "#9e1414"];
+
+      for (let i = 0; i < 14; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const spread = 6 + Math.random() * 34;
+        const duration = 1.1 + Math.random() * 0.85;
+        lingeringSprays.push({
+          x: x + Math.cos(angle) * spread,
+          y: y + Math.sin(angle) * spread,
+          rx: 2.6 + Math.random() * 4.2,
+          ry: 2.0 + Math.random() * 3.2,
+          rotation: angle,
+          life: duration,
+          maxLife: duration,
+          color: blueColors[i % blueColors.length],
+          isBlood: false
+        });
+      }
+
+      for (let i = 0; i < 14; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const spread = 4 + Math.random() * 36;
+        const duration = 1.2 + Math.random() * 0.8;
+        lingeringSprays.push({
+          x: x + Math.cos(angle) * spread,
+          y: y + Math.sin(angle) * spread,
+          rx: 2.8 + Math.random() * 4.8,
+          ry: 2.1 + Math.random() * 3.4,
+          rotation: angle,
+          life: duration,
+          maxLife: duration,
+          color: bloodColors[i % bloodColors.length],
+          isBlood: true
+        });
+      }
+    }
+
+    function spawnHitEffects(x, y) {
+      const colors = ["#3b9ae1", "#8fd3ff", "#d43b3b", "#e03131", "#22252a"];
+      for (let i = 0; i < 24; i++) {
+        const angle = (Math.PI * 2 * i) / 24 + (Math.random() - 0.5) * 0.35;
+        const speed = 55 + Math.random() * 195;
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          size: 2.2 + Math.random() * 3.5,
+          life: 0.45 + Math.random() * 0.25,
+          maxLife: 0.7,
+          color: colors[i % colors.length]
+        });
+      }
+
+      spawnLingeringSprayAndBloodSplashes(x, y);
+
+      hitRings.push({
+        x,
+        y,
+        radius: 10,
+        alpha: 0.85
+      });
+    }
+
+    function fireAtAim() {
+      ensureAudioContext();
+      playGunAudio();
+
+      attackPulseTimer = 0.28;
+      attackLift = 12;
+
+      const origin = getStreamOrigin();
+      const ray = getAimRayEnd(origin.x, origin.y, aimX, aimY);
+
+      const segDx = ray.x - origin.x;
+      const segDy = ray.y - origin.y;
+      const segLenSq = segDx * segDx + segDy * segDy || 1;
+      let t = ((mosquito.x - origin.x) * segDx + (mosquito.y - origin.y) * segDy) / segLenSq;
+      t = Math.max(0, Math.min(1, t));
+
+      const closestX = origin.x + t * segDx;
+      const closestY = origin.y + t * segDy;
+      const dist = Math.hypot(mosquito.x - closestX, mosquito.y - closestY);
+      const hit = dist <= mosquito.radius + 15;
+
+      const endX = hit ? mosquito.x : ray.x;
+      const endY = hit ? mosquito.y : ray.y;
+
+      waterStream = {
+        x1: origin.x,
+        y1: origin.y,
+        x2: endX,
+        y2: endY,
+        alpha: 1,
+        wavePhase: 0,
+        hit
+      };
+
+      for (let i = 0; i < 12; i++) {
+        const frac = i / 12;
+        const px = origin.x + (endX - origin.x) * frac;
+        const py = origin.y + (endY - origin.y) * frac;
+        particles.push({
+          x: px,
+          y: py,
+          vx: (Math.random() - 0.5) * 45,
+          vy: (Math.random() - 0.5) * 45,
+          size: 2.2 + Math.random() * 2.2,
+          life: 0.25 + Math.random() * 0.15,
+          maxLife: 0.4,
+          color: "#4ea8de"
+        });
+      }
+
+      if (hit) {
+        stopMaccharPlayback();
+        score += 1;
+        if (score > bestScore) {
+          bestScore = score;
+          localStorage.setItem(BEST_KEY, String(bestScore));
+        }
+        updateHud();
+
+        popups.push({
+          x: mosquito.x,
+          y: mosquito.y - 10,
+          vy: -42,
+          alpha: 1,
+          text: "+1"
+        });
+
+        spawnHitEffects(mosquito.x, mosquito.y);
+        playRandomAmitabhKill();
+        spawnMosquito();
+      }
+    }
+
+    function drawLyingHead(cx, cy, radius) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(-0.24);
+
+      if (headImgReady) {
+        ctx.beginPath();
+        ctx.arc(0, 0, radius, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.drawImage(headImg, -radius, -radius, radius * 2, radius * 2);
+      } else {
+        ctx.fillStyle = "#5c5761";
+        ctx.beginPath();
+        ctx.ellipse(-4, -5, radius * 0.92, radius * 0.65, -0.25, 0, Math.PI * 2);
+        ctx.fill();
+
+        const skin = ctx.createLinearGradient(-radius, -radius, radius, radius);
+        skin.addColorStop(0, "#e7a987");
+        skin.addColorStop(1, "#c47e5d");
+        ctx.fillStyle = skin;
+        ctx.beginPath();
+        ctx.ellipse(2, 2, radius * 0.78, radius * 0.85, 0.25, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = "#2d1914";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-8, -1);
+        ctx.lineTo(-1, 1);
+        ctx.moveTo(5, 3);
+        ctx.lineTo(12, 5);
+        ctx.stroke();
+
+        ctx.fillStyle = "#e6e8ec";
+        ctx.beginPath();
+        ctx.ellipse(3, 10, radius * 0.48, radius * 0.34, 0.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function getCharacterTouchZone() {
+      const baseX = Math.max(24, width * 0.11);
+      const baseY = height - 190;
+      const bedLen = Math.min(255, width * 0.65);
+      return {
+        x: baseX + bedLen * 0.5,
+        y: baseY + 62,
+        rx: bedLen * 0.46 + 10,
+        ry: 46
+      };
+    }
+
+    function isMosquitoTouchingCharacter() {
+      if (mosquito.x < 10 || mosquito.x > width - 10 || mosquito.y < 10) {
+        return false;
+      }
+      const zone = getCharacterTouchZone();
+      const dx = (mosquito.x - zone.x) / (zone.rx + mosquito.radius * 0.85);
+      const dy = (mosquito.y - zone.y) / (zone.ry + mosquito.radius * 0.85);
+      return (dx * dx + dy * dy) <= 1;
+    }
+
+    function drawHeadRestingArm(headX, headY, leftShoulderX, leftShoulderY) {
+      const elbowX = leftShoulderX - 16;
+      const elbowY = leftShoulderY - 19;
+      const handUnderHeadX = headX - 6;
+      const handUnderHeadY = headY + 10;
+
+      ctx.save();
+      ctx.lineJoin = "round";
+      ctx.lineCap = "round";
+
+      ctx.strokeStyle = "#d49573";
+      ctx.lineWidth = 4.6;
+      ctx.beginPath();
+      ctx.moveTo(leftShoulderX, leftShoulderY);
+      ctx.quadraticCurveTo(leftShoulderX - 4, leftShoulderY - 14, elbowX, elbowY);
+      ctx.stroke();
+
+      ctx.strokeStyle = "#cc8d6b";
+      ctx.lineWidth = 4.2;
+      ctx.beginPath();
+      ctx.moveTo(elbowX, elbowY);
+      ctx.quadraticCurveTo(headX - 18, headY - 4, handUnderHeadX, handUnderHeadY);
+      ctx.stroke();
+
+      ctx.fillStyle = "#d69775";
+      ctx.strokeStyle = "#1d2026";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.roundRect(handUnderHeadX - 6, handUnderHeadY - 3, 13, 6.5, 3);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function drawPichkariAimingArm(originX, originY, rightShoulderX, rightShoulderY) {
+      const aimAngle = getCurrentAimAngle(originX, originY);
+
+      ctx.save();
+      ctx.lineJoin = "round";
+      ctx.lineCap = "round";
+
+      ctx.fillStyle = "#e8ad8c";
+      ctx.strokeStyle = "#1d2026";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(rightShoulderX, rightShoulderY, 6.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      const elbowX = (rightShoulderX + originX) * 0.48;
+      const elbowY = rightShoulderY + 20;
+
+      ctx.strokeStyle = "#e5a987";
+      ctx.lineWidth = 4.8;
+      ctx.beginPath();
+      ctx.moveTo(rightShoulderX, rightShoulderY);
+      ctx.quadraticCurveTo(elbowX, elbowY, originX, originY);
+      ctx.stroke();
+
+      ctx.save();
+      ctx.translate(originX, originY);
+      ctx.rotate(aimAngle);
+
+      ctx.fillStyle = "#4a2916";
+      ctx.strokeStyle = "#181a1f";
+      ctx.lineWidth = 1.7;
+      ctx.beginPath();
+      ctx.arc(-5, 8.5, 5.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(3.5, 9.5, 5.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.strokeStyle = "#111214";
+      ctx.lineWidth = 1.1;
+      const ballHairSpecs = [
+        [-7.5, 7.5, -10, 6.5],
+        [-5.5, 11.5, -7, 14],
+        [-2.5, 11.5, -2.5, 14.2],
+        [2.5, 12.2, 1.5, 14.8],
+        [5.5, 12.0, 7.5, 14.2],
+        [7.2, 9.2, 10, 9.8]
+      ];
+      ballHairSpecs.forEach(([x1, y1, x2, y2]) => {
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+      });
+
+      ctx.strokeStyle = "#181a1f";
+      ctx.lineWidth = 8.4;
+      ctx.beginPath();
+      ctx.moveTo(-3, 0);
+      ctx.lineTo(25, 0);
+      ctx.stroke();
+
+      ctx.strokeStyle = "#4d2b17";
+      ctx.lineWidth = 5.4;
+      ctx.beginPath();
+      ctx.moveTo(-3, 0);
+      ctx.lineTo(25, 0);
+      ctx.stroke();
+
+      ctx.fillStyle = "#e8ad8c";
+      ctx.strokeStyle = "#1d2026";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.roundRect(-9, -6, 15, 12, 5);
+      ctx.fill();
+      ctx.stroke();
+
+      [-3.5, 0, 3.5].forEach((ky) => {
+        ctx.beginPath();
+        ctx.roundRect(1, ky - 1.7, 6.5, 3.4, 1.6);
+        ctx.fill();
+        ctx.stroke();
+      });
+
+      ctx.restore();
+      ctx.restore();
+    }
+
+    function drawBedAndBlanketHand() {
+      const baseX = Math.max(24, width * 0.11);
+      const baseY = height - 190;
+      const bedLen = Math.min(255, width * 0.65);
+
+      ctx.save();
+      ctx.lineJoin = "round";
+      ctx.lineCap = "round";
+
+      ctx.fillStyle = "rgba(0, 0, 0, 0.08)";
+      ctx.beginPath();
+      ctx.moveTo(baseX + 10, baseY + 122);
+      ctx.lineTo(baseX + bedLen - 12, baseY + 158);
+      ctx.lineTo(baseX + bedLen + 16, baseY + 142);
+      ctx.lineTo(baseX + 36, baseY + 104);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = "#9aa0a8";
+      ctx.strokeStyle = "#181a1f";
+      ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      ctx.roundRect(baseX, baseY + 14, 52, 82, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#8c929a";
+      ctx.fillRect(baseX + 8, baseY + 96, 8, 18);
+      ctx.fillRect(baseX + bedLen - 32, baseY + 130, 8, 18);
+
+      ctx.fillStyle = "#b5bac2";
+      ctx.beginPath();
+      ctx.moveTo(baseX + 10, baseY + 62);
+      ctx.lineTo(baseX + bedLen - 18, baseY + 104);
+      ctx.lineTo(baseX + bedLen - 18, baseY + 130);
+      ctx.lineTo(baseX + 10, baseY + 88);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#d9dde3";
+      ctx.beginPath();
+      ctx.moveTo(baseX + 28, baseY + 34);
+      ctx.lineTo(baseX + bedLen, baseY + 76);
+      ctx.lineTo(baseX + bedLen - 18, baseY + 104);
+      ctx.lineTo(baseX + 10, baseY + 62);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#eef0f3";
+      ctx.beginPath();
+      ctx.ellipse(baseX + 60, baseY + 46, 22, 11, 0.24, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      const headX = baseX + 72;
+      const headY = baseY + 32;
+      const neckStartX = baseX + 84;
+      const neckStartY = baseY + 40;
+      const neckEndX = baseX + 98;
+      const neckEndY = baseY + 48;
+
+      const leftShoulderX = neckEndX + 3;
+      const leftShoulderY = neckEndY - 4;
+      const rightShoulderX = neckEndX + 8;
+      const rightShoulderY = neckEndY + 7;
+
+      const hipX = baseX + 146;
+      const hipY = baseY + 62;
+      const leftLegEndY = baseY + 92;
+
+      drawHeadRestingArm(headX, headY, leftShoulderX, leftShoulderY);
+
+      ctx.strokeStyle = "#dc9e7c";
+      ctx.lineWidth = 7.5;
+      ctx.beginPath();
+      ctx.moveTo(neckStartX, neckStartY);
+      ctx.lineTo(neckEndX, neckEndY);
+      ctx.stroke();
+
+      ctx.strokeStyle = "#1d2026";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(neckStartX, neckStartY - 3);
+      ctx.lineTo(neckEndX, neckEndY - 3);
+      ctx.moveTo(neckStartX, neckStartY + 3);
+      ctx.lineTo(neckEndX, neckEndY + 3);
+      ctx.stroke();
+
+      ctx.fillStyle = "#d99b78";
+      ctx.strokeStyle = "#1d2026";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(leftShoulderX, leftShoulderY, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      drawLyingHead(headX, headY, 17);
+
+      const bStartX = baseX + 94;
+      const bStartY = baseY + 42;
+      const bEndX = baseX + bedLen - 8;
+      const bEndY = baseY + 86;
+
+      const betweenLegsX = hipX + 26;
+      const betweenLegsY = (hipY + leftLegEndY) * 0.5 - attackLift;
+
+      ctx.fillStyle = "#222428";
+      ctx.strokeStyle = "#141619";
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(bStartX, bStartY);
+      ctx.quadraticCurveTo(
+        hipX - 10,
+        bStartY - 2,
+        betweenLegsX - 14,
+        betweenLegsY + 2
+      );
+      ctx.quadraticCurveTo(
+        (betweenLegsX + bEndX) * 0.5,
+        bEndY - 10,
+        bEndX,
+        bEndY - 2
+      );
+      ctx.lineTo(bEndX - 10, bEndY + 38);
+      ctx.quadraticCurveTo(
+        betweenLegsX + 12,
+        betweenLegsY + 28,
+        betweenLegsX - 14,
+        betweenLegsY + 22
+      );
+      ctx.quadraticCurveTo(
+        hipX - 20,
+        bStartY + 38,
+        bStartX - 10,
+        bStartY + 32
+      );
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      drawPichkariAimingArm(betweenLegsX, betweenLegsY, rightShoulderX, rightShoulderY);
+
+      ctx.restore();
+    }
+
+    function drawMosquito() {
+      ctx.save();
+      ctx.translate(mosquito.x, mosquito.y);
+      ctx.scale(mosquito.entryScale, mosquito.entryScale);
+
+      const angle = Math.atan2(mosquito.vy, mosquito.vx) * 0.28;
+      ctx.rotate(angle);
+
+      const flap = Math.sin(mosquito.wingPhase) * 0.48;
+
+      ctx.fillStyle = "rgba(255, 255, 255, 0.88)";
+      ctx.strokeStyle = "#5a5f69";
+      ctx.lineWidth = 1.3;
+
+      ctx.save();
+      ctx.rotate(-0.65 + flap);
+      ctx.beginPath();
+      ctx.ellipse(-2, -12, 12, 5, -0.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.save();
+      ctx.rotate(0.65 - flap);
+      ctx.beginPath();
+      ctx.ellipse(-2, 12, 12, 5, 0.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.strokeStyle = "#22252a";
+      ctx.lineWidth = 1.6;
+      [-7, 0, 7].forEach((lx) => {
+        ctx.beginPath();
+        ctx.moveTo(lx, -4);
+        ctx.lineTo(lx - 6, -15);
+        ctx.moveTo(lx, 4);
+        ctx.lineTo(lx - 6, 15);
+        ctx.stroke();
+      });
+
+      ctx.beginPath();
+      ctx.moveTo(11, 0);
+      ctx.lineTo(24, 0);
+      ctx.stroke();
+
+      ctx.fillStyle = "#22252a";
+      ctx.beginPath();
+      ctx.ellipse(2, 0, 10, 6, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#d13232";
+      ctx.beginPath();
+      ctx.ellipse(-5, 1, 7, 4.6, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(8, -2, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function drawAimLine() {
+      if (!isAiming) return;
+      const origin = getStreamOrigin();
+      const ray = getAimRayEnd(origin.x, origin.y, aimX, aimY);
+
+      ctx.save();
+      ctx.strokeStyle = "#20242b";
+      ctx.lineWidth = 2;
+      ctx.setLineDash([7, 7]);
+      ctx.beginPath();
+      ctx.moveTo(origin.x, origin.y);
+      ctx.lineTo(ray.x, ray.y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.strokeStyle = "#20242b";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(aimX, aimY, 12, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = "#20242b";
+      ctx.beginPath();
+      ctx.arc(aimX, aimY, 2.4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawEffects() {
+      lingeringSprays.forEach((sp) => {
+        const progress = Math.max(0, sp.life / sp.maxLife);
+        ctx.save();
+        ctx.globalAlpha = Math.pow(progress, 0.85) * (sp.isBlood ? 0.9 : 0.82);
+        ctx.translate(sp.x, sp.y);
+        ctx.rotate(sp.rotation);
+        ctx.fillStyle = sp.color;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, sp.rx, sp.ry, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      if (waterStream && waterStream.alpha > 0) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, waterStream.alpha);
+        ctx.strokeStyle = "#3b9ae1";
+        ctx.lineWidth = waterStream.hit ? 4.5 : 3.2;
+
+        const dx = waterStream.x2 - waterStream.x1;
+        const dy = waterStream.y2 - waterStream.y1;
+        const len = Math.hypot(dx, dy) || 1;
+        const nx = -dy / len;
+        const ny = dx / len;
+
+        ctx.beginPath();
+        const steps = 16;
+        for (let i = 0; i <= steps; i++) {
+          const t = i / steps;
+          const wave = Math.sin(t * Math.PI * 4 - waterStream.wavePhase) * 4 * (1 - t * 0.4);
+          const px = waterStream.x1 + dx * t + nx * wave;
+          const py = waterStream.y1 + dy * t + ny * wave;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      hitRings.forEach((ring) => {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, ring.alpha);
+        ctx.strokeStyle = "#3b9ae1";
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(ring.x, ring.y, ring.radius, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      particles.forEach((p) => {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      popups.forEach((pop) => {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, pop.alpha);
+        ctx.font = "600 18px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#25272b";
+        ctx.fillText(pop.text, pop.x, pop.y);
+        ctx.restore();
+      });
+    }
+
+    function triggerGameOverOverlay() {
+      isGameOver = true;
+      isOverlayOpen = true;
+      isAiming = false;
+      stopMaccharPlayback();
+      overlayScoreTextEl.textContent = `Final Score: ${score} • Best: ${bestScore}`;
+      timeOverlay.classList.add("active");
+    }
+
+    function handleCharacterTouch() {
+      if (touchCooldown > 0) return;
+      touchCooldown = 0.65;
+
+      health = Math.max(0, health - TOUCH_DAMAGE);
+      updateHealthBar();
+
+      popups.push({
+        x: mosquito.x,
+        y: mosquito.y - 12,
+        vy: -36,
+        alpha: 1,
+        text: "-" + TOUCH_DAMAGE
+      });
+
+      if (health <= 0) {
+        triggerGameOverOverlay();
+      } else {
+        mosquito.vy = -Math.abs(mosquito.vy || 165) * 1.15;
+        mosquito.y = Math.min(mosquito.y, height - 270);
+      }
+    }
+
+    function update(dt) {
+      if (isIntroImageActive || isPaused || isOverlayOpen || isGameOver || isClosed) return;
+
+      if (touchCooldown > 0) {
+        touchCooldown = Math.max(0, touchCooldown - dt);
+      }
+
+      lingeringSprays.forEach((sp) => {
+        sp.life -= dt;
+      });
+      lingeringSprays = lingeringSprays.filter((sp) => sp.life > 0);
+
+      if (attackPulseTimer > 0) {
+        attackPulseTimer = Math.max(0, attackPulseTimer - dt);
+        attackLift = Math.sin((attackPulseTimer / 0.28) * Math.PI) * 13;
+      } else {
+        attackLift = 0;
+      }
+
+      if (waterStream) {
+        waterStream.wavePhase += dt * 26;
+        waterStream.alpha -= dt * 3.8;
+        if (waterStream.alpha <= 0) waterStream = null;
+      }
+
+      hitRings.forEach((ring) => {
+        ring.radius += dt * 85;
+        ring.alpha -= dt * 2.6;
+      });
+      hitRings = hitRings.filter((r) => r.alpha > 0);
+
+      particles.forEach((p) => {
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vy += 240 * dt;
+        p.life -= dt;
+      });
+      particles = particles.filter((p) => p.life > 0);
+
+      popups.forEach((pop) => {
+        pop.y += pop.vy * dt;
+        pop.alpha -= dt * 1.35;
+      });
+      popups = popups.filter((p) => p.alpha > 0);
+
+      if (!introFinished) {
+        return;
+      }
+
+      mosquito.wingPhase += dt * 38;
+      mosquito.x += mosquito.vx * dt;
+      mosquito.y += mosquito.vy * dt;
+
+      const minX = 44;
+      const maxX = Math.max(minX + 12, width - 44);
+      const minY = 115;
+      const maxY = Math.max(minY + 12, height - 150);
+
+      if (mosquito.entering) {
+        const distToTarget = Math.hypot(mosquito.entryTargetX - mosquito.x, mosquito.entryTargetY - mosquito.y);
+        if (distToTarget < 18) {
+          mosquito.entering = false;
+          const speedBoost = 1 + Math.min(score * 0.014, 0.55);
+          const roamSpeed = (155 + Math.random() * 65) * speedBoost;
+          const angle = Math.random() * Math.PI * 2;
+          mosquito.vx = Math.cos(angle) * roamSpeed;
+          mosquito.vy = Math.sin(angle) * roamSpeed;
+          mosquito.turnTimer = 0.55 + Math.random() * 0.75;
+        }
+      } else {
+        mosquito.turnTimer -= dt;
+        if (mosquito.turnTimer <= 0) {
+          mosquito.turnTimer = 0.5 + Math.random() * 0.85;
+          const speed = Math.hypot(mosquito.vx, mosquito.vy) || 165;
+          const nextAngle = Math.atan2(mosquito.vy, mosquito.vx) + (Math.random() - 0.5) * 1.45;
+          mosquito.vx = Math.cos(nextAngle) * speed;
+          mosquito.vy = Math.sin(nextAngle) * speed;
+        }
+
+        if (mosquito.x < minX) {
+          mosquito.x = minX;
+          mosquito.vx = Math.abs(mosquito.vx);
+        } else if (mosquito.x > maxX) {
+          mosquito.x = maxX;
+          mosquito.vx = -Math.abs(mosquito.vx);
+        }
+
+        if (mosquito.y < minY) {
+          mosquito.y = minY;
+          mosquito.vy = Math.abs(mosquito.vy);
+        } else if (mosquito.y > maxY) {
+          mosquito.y = maxY;
+          mosquito.vy = -Math.abs(mosquito.vy);
+        }
+      }
+
+      if (isMosquitoTouchingCharacter()) {
+        handleCharacterTouch();
+        return;
+      }
+
+      updateMaccharProximityVolume(dt);
+    }
+
+    function render() {
+      ctx.clearRect(0, 0, width, height);
+      drawBedAndBlanketHand();
+      drawAimLine();
+      drawMosquito();
+      drawEffects();
+    }
+
+    let lastTime = performance.now();
+    function loop(now) {
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+      update(dt);
+      render();
+      requestAnimationFrame(loop);
+    }
+
+    function setAimCoords(e) {
+      const rect = canvas.getBoundingClientRect();
+      aimX = Math.max(10, Math.min(width - 10, e.clientX - rect.left));
+      aimY = Math.max(65, Math.min(height - 135, e.clientY - rect.top));
+    }
+
+    canvas.addEventListener("pointerdown", (e) => {
+      ensureAudioContext();
+      if (isIntroImageActive || !introFinished || isPaused || isOverlayOpen || isGameOver || isClosed) return;
+      try {
+        canvas.setPointerCapture(e.pointerId);
+      } catch (err) {}
+      isAiming = true;
+      setAimCoords(e);
+    });
+
+    canvas.addEventListener("pointermove", (e) => {
+      if (!isAiming || isIntroImageActive || !introFinished || isPaused || isOverlayOpen || isGameOver || isClosed) return;
+      setAimCoords(e);
+    });
+
+    function releaseAim(e) {
+      if (!isAiming) return;
+      if (e) setAimCoords(e);
+      isAiming = false;
+      if (!isIntroImageActive && introFinished && !isPaused && !isOverlayOpen && !isGameOver && !isClosed) {
+        fireAtAim();
+      }
+    }
+
+    canvas.addEventListener("pointerup", releaseAim);
+    canvas.addEventListener("pointercancel", releaseAim);
+
+    introPlayBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      beginGameplayFromIntro();
+    });
+
+    introExitBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      exitToHomeScreen();
+    });
+
+    pauseBtn.addEventListener("click", () => {
+      if (isIntroImageActive || isOverlayOpen || isGameOver || isClosed) return;
+      isPaused = true;
+      isAiming = false;
+      stopAllTracks();
+      pauseOverlay.classList.add("active");
+    });
+
+    resumeBtn.addEventListener("click", () => {
+      isPaused = false;
+      pauseOverlay.classList.remove("active");
+      ensureAudioContext();
+      isMosquitoActiveOnScreen = true;
+      if (introFinished) {
+        playRandomMaccharClipForHover();
+      }
+    });
+
+    closeBtn.addEventListener("click", showClosedScreen);
+    closeGameBtn.addEventListener("click", openIntroFromClosedScreen);
+    exitBtn.addEventListener("click", exitToHomeScreen);
+    restartGameOverBtn.addEventListener("click", () => resetGame(false));
+
+    window.addEventListener("resize", resizeCanvas);
+
+    resizeCanvas();
+    resetGame(true);
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
