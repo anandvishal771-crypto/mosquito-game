@@ -1,0 +1,8 @@
+{
+  "appId": "com.vishalanand.mosquitoaimfire",
+  "appName": "Mosquito Aim & Fire",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": true
+  }
+}
