@@ -425,7 +425,7 @@
 
         <div id="score-box">
           <div id="current-score">0</div>
-          <div id="best-score">BEST 108</div>
+          <div id="best-score">BEST 0</div>
         </div>
 
         <button id="pause-btn" type="button" class="icon-btn" title="Pause Game">❚❚</button>
@@ -460,7 +460,7 @@
             <div class="meme-tag">Game Over</div>
           </div>
         </div>
-        <div class="meme-meta" id="overlay-score-text">Final Score: 0 • Best: 108</div>
+        <div class="meme-meta" id="overlay-score-text">Final Score: 0 • Best: 0</div>
         <button id="restart-gameover-btn" type="button" class="btn-green" style="margin-bottom: 10px;">▶ Play Again</button>
         <button id="exit-btn" type="button" class="btn-dark" onclick="exitToHomeScreen()">Chala Ja Bsdk</button>
       </div>
@@ -544,11 +544,11 @@
     attachOverlayImageFallback(pauseImgEl, pauseMemeBox);
     attachOverlayImageFallback(gameOverImgEl, gameOverMemeBox);
 
-    const BEST_KEY = "mosquito_aim_fire_best_108";
-    let bestScore = parseInt(localStorage.getItem(BEST_KEY) || "108", 10);
-    if (isNaN(bestScore) || bestScore < 108) {
-      bestScore = 108;
-      localStorage.setItem(BEST_KEY, String(bestScore));
+    const BEST_KEY = "mosquito_aim_fire_high_score";
+    let bestScore = parseInt(localStorage.getItem(BEST_KEY) || "0", 10);
+    if (isNaN(bestScore) || bestScore < 0) {
+      bestScore = 0;
+      localStorage.setItem(BEST_KEY, "0");
     }
 
     const MAX_HEALTH = 100;
@@ -862,6 +862,10 @@
     }
 
     function updateHud() {
+      if (score > bestScore) {
+        bestScore = score;
+        localStorage.setItem(BEST_KEY, String(bestScore));
+      }
       currentScoreEl.textContent = score;
       bestScoreEl.textContent = "BEST " + bestScore;
       updateHealthBar();
@@ -1272,10 +1276,6 @@
       if (hit) {
         stopMaccharPlayback();
         score += 1;
-        if (score > bestScore) {
-          bestScore = score;
-          localStorage.setItem(BEST_KEY, String(bestScore));
-        }
         updateHud();
 
         popups.push({
@@ -1798,6 +1798,7 @@
       isOverlayOpen = true;
       isAiming = false;
       stopMaccharPlayback();
+      updateHud();
       overlayScoreTextEl.textContent = `Final Score: ${score} • Best: ${bestScore}`;
       timeOverlay.classList.add("active");
     }
