@@ -31,6 +31,9 @@ jobs:
       - name: Build web assets and sync Capacitor Android
         run: npm run build:app
 
+      - name: Generate Android app icon
+        run: npx @capacitor/assets generate --iconBackgroundColor '#f6f7f9' --iconBackgroundColorDark '#14171d' --android
+
       - name: Assemble Debug APK
         working-directory: android
         run: |
