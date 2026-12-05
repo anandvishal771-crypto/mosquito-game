@@ -42,7 +42,6 @@
       touch-action: none;
     }
 
-    /* Fullscreen Intro Image Screen */
     #intro-screen {
       position: absolute;
       inset: 0;
@@ -488,7 +487,6 @@
   <div id="game-container">
     <canvas id="game-canvas"></canvas>
 
-    <!-- Introduction Image Screen -->
     <div id="intro-screen">
       <div class="intro-img-wrap">
         <img id="intro-bg-img" src="1000266151.jpg" alt="Intro" />
@@ -503,15 +501,15 @@
       </div>
 
       <div id="intro-actions-el" class="intro-actions hidden">
-        <button id="intro-play-btn" type="button" class="btn-green btn-green-full" onclick="beginGameplayFromIntro()">▶ Play Game</button>
-        <button id="intro-exit-btn" type="button" class="btn-dark" onclick="exitToHomeScreen()">✕ Exit Game</button>
+        <button id="intro-play-btn" type="button" class="btn-green btn-green-full">▶ Play Game</button>
+        <button id="intro-exit-btn" type="button" class="btn-dark">✕ Exit Game</button>
         <div id="intro-credit-el" class="intro-credit">Made by Vishal Anand</div>
       </div>
     </div>
 
     <div class="hud-top">
       <div class="hud-row">
-        <button id="close-btn" type="button" class="icon-btn" title="Close Game" onclick="openExitConfirm('cross')">✕</button>
+        <button id="close-btn" type="button" class="icon-btn" title="Close Game">✕</button>
 
         <div id="score-box">
           <div id="current-score">0</div>
@@ -552,7 +550,7 @@
         </div>
         <div class="meme-meta" id="overlay-score-text">Final Score: 0 • Best: 0</div>
         <button id="restart-gameover-btn" type="button" class="btn-green btn-green-full" style="margin-bottom: 10px;">▶ Play Again</button>
-        <button id="exit-btn" type="button" class="btn-dark" onclick="exitToHomeScreen()">Chala Ja Bsdk</button>
+        <button id="exit-btn" type="button" class="btn-dark">Chala Ja Bsdk</button>
       </div>
     </div>
 
@@ -615,6 +613,8 @@
       introImgIdx += 1;
       if (introImgIdx < introImageCandidates.length) {
         introBgImgEl.src = introImageCandidates[introImgIdx];
+      } else {
+        introBgImgEl.style.display = "none";
       }
     });
 
@@ -777,4 +777,9 @@
     }
 
     function computeProximityGain() {
-      const baseX = Math.max(24, wi
+      const baseX = Math.max(24, width * 0.11);
+      const baseY = height - 190;
+      const amitabhX = baseX + 76;
+      const amitabhY = baseY + 34;
+
+      const dist = Math.hypot
