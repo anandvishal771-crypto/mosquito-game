@@ -26,47 +26,19 @@ jobs:
           distribution: "temurin"
           java-version: "17"
 
-      - name: Configure Android SDK environment
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install dependencies and sync Capacitor
         run: |
-          SDK_DIR="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
-          if [ -z "$SDK_DIR" ] && [ -d "/usr/local/lib/android/sdk" ]; then
-            SDK_DIR="/usr/local/lib/android/sdk"
-          fi
-          echo "ANDROID_HOME=$SDK_DIR" >> "$GITHUB_ENV"
-          echo "ANDROID_SDK_ROOT=$SDK_DIR" >> "$GITHUB_ENV"
-          echo "$SDK_DIR/platform-tools" >> "$GITHUB_PATH"
-          echo "$SDK_DIR/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
-
-      - name: Install dependencies and prepare Capacitor Android
-        run: |
-          if [ ! -f package.json ]; then
-            npm init -y
+          if [ -f package-lock.json ]; then
+            npm ci
+          elif [ -f package.json ]; then
+            npm install
           fi
 
-          npm install --no-save @capacitor/core @capacitor/cli @capacitor/android
-
-          if [ ! -f capacitor.config.json ]; then
-            cat << 'EOF' > capacitor.config.json
-          {
-            "appId": "com.vishalanand.mosquitoaimfire",
-            "appName": "Mosquito Aim & Fire",
-            "webDir": "www"
-          }
-          EOF
-          fi
-
-          WEB_DIR=$(node -e "const c=require('./capacitor.config.json'); console.log(c.webDir || 'www');")
-          mkdir -p "$WEB_DIR"
-          for f in index.html 1000266151.jpg 1000266151.png 1000266151.jpeg 1000266151 1000266083_3.jpg 1000266083_2.jpg 1000266083.jpg 1000266083_3.png 1000266083_2.png 1000266100.jpg 1000266100.png 1000266100.jpeg 1000266100 "macchar 1.mp3" "Macchar 1.mp3" "Macchar1.mp3" "macchar1.mp3" "macchar 2.mp3" "Macchar 2.mp3" "Macchar2.mp3" "macchar2.mp3" "Gun.mp3" "gun.mp3" "Amitabh 1.mp3" "amitabh 1.mp3" "Amitabh1.mp3" "amitabh1.mp3" "Amitabh 2.mp3" "amitabh 2.mp3" "Amitabh2.mp3" "amitabh2.mp3"; do
-            if [ -f "$f" ]; then
-              cp -f "$f" "$WEB_DIR/"
-            fi
-          done
-
-          if [ ! -d android ]; then
-            npx cap add android
-          else
-            npx cap sync android
+          if [ -d android ]; then
+            npx cap sync android || true
           fi
 
       - name: Build Debug APK
