@@ -98,19 +98,20 @@
 
     #intro-loading-wrap {
       position: absolute;
-      top: 50%;
+      top: 58%;
       left: 50%;
       transform: translate(-50%, -50%);
       z-index: 6;
-      width: 62%;
-      max-width: 240px;
+      width: 64%;
+      max-width: 245px;
       display: flex;
+      flex-direction: row;
       align-items: center;
-      justify-content: center;
+      justify-content: space-between;
       gap: 8px;
-      padding: 10px 14px;
+      padding: 8px 12px;
       border-radius: 999px;
-      background: rgba(12, 14, 18, 0.55);
+      background: rgba(12, 14, 18, 0.62);
     }
 
     #intro-loading-wrap.hidden {
@@ -118,7 +119,8 @@
     }
 
     .intro-progress-track {
-      flex: 1;
+      flex: 1 1 auto;
+      min-width: 0;
       height: 5px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.24);
@@ -130,15 +132,14 @@
       height: 100%;
       border-radius: 999px;
       background-color: #ffffff;
-      transition: width 0.06s linear;
     }
 
     #intro-progress-text {
+      flex: 0 0 auto;
       font-size: 11px;
       font-weight: 700;
       color: #ffffff;
       letter-spacing: 0.3px;
-      min-width: 30px;
       text-align: right;
       line-height: 1;
       white-space: nowrap;
@@ -664,7 +665,7 @@
     let isOverlayOpen = false;
     let isGameOver = false;
     let isClosed = false;
-    let exitConfirmSource = null; // "app" | "cross"
+    let exitConfirmSource = null;
     let wasPausedBeforeConfirm = false;
 
     let isAiming = false;
@@ -673,8 +674,8 @@
 
     let introFadeTimeout = null;
     let introDoneTimeout = null;
-    let loadingInterval = null;
     let loadingProgress = 0;
+    let loadingElapsedMs = 0;
 
     let aimX = 0;
     let aimY = 0;
