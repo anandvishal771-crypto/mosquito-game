@@ -1003,6 +1003,14 @@
       }
     }
 
+    function pauseActiveGameplay() {
+      if (isIntroImageActive || isOverlayOpen || isGameOver || isClosed) return;
+      isPaused = true;
+      isAiming = false;
+      stopAllTracks();
+      pauseOverlay.classList.add("active");
+    }
+
     function showClosedScreen() {
       clearIntroTimers();
       isClosed = true;
@@ -1026,6 +1034,18 @@
       replayIntroCreditZoom();
     }
 
+    function getCapacitorAppPlugin() {
+      try {
+        if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
+          return window.Capacitor.Plugins.App;
+        }
+        if (window.Capacitor && typeof window.Capacitor.registerPlugin === "function") {
+          return window.Capacitor.registerPlugin("App");
+        }
+      } catch (e) {}
+      return null;
+    }
+
     function exitToHomeScreen() {
       clearIntroTimers();
       isClosed = true;
@@ -1034,22 +1054,11 @@
       isOverlayOpen = false;
       stopAllTracks();
 
-      try {
-        if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App && typeof window.Capacitor.Plugins.App.exitApp === "function") {
-          window.Capacitor.Plugins.App.exitApp();
-          return;
-        }
-      } catch (e) {}
-
-      try {
-        if (window.Capacitor && typeof window.Capacitor.registerPlugin === "function") {
-          const AppPlugin = window.Capacitor.registerPlugin("App");
-          if (AppPlugin && typeof AppPlugin.exitApp === "function") {
-            AppPlugin.exitApp();
-            return;
-          }
-        }
-      } catch (e) {}
+      const appPlugin = getCapacitorAppPlugin();
+      if (appPlugin && typeof appPlugin.exitApp === "function") {
+        appPlugin.exitApp();
+        return;
+      }
 
       try {
         if (navigator && navigator.app && typeof navigator.app.exitApp === "function") {
@@ -1062,6 +1071,33 @@
         window.open("", "_self");
         window.close();
       } catch (e) {}
+    }
+
+    function bindCapacitorLifecycleEvents() {
+      const appPlugin = getCapacitorAppPlugin();
+      if (appPlugin && typeof appPlugin.addListener === "function") {
+        appPlugin.addListener("appStateChange", ({ isActive }) => {
+          if (!isActive) {
+            pauseActiveGameplay();
+          }
+        });
+
+        appPlugin.addListener("backButton", () => {
+          if (!isClosed) {
+            showClosedScreen();
+          }
+        });
+      }
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) {
+          pauseActiveGameplay();
+        }
+      });
+
+      window.addEventListener("blur", () => {
+        pauseActiveGameplay();
+      });
     }
 
     function getHandOrigin() {
@@ -1955,13 +1991,7 @@
       exitToHomeScreen();
     });
 
-    pauseBtn.addEventListener("click", () => {
-      if (isIntroImageActive || isOverlayOpen || isGameOver || isClosed) return;
-      isPaused = true;
-      isAiming = false;
-      stopAllTracks();
-      pauseOverlay.classList.add("active");
-    });
+    pauseBtn.addEventListener("click", pauseActiveGameplay);
 
     resumeBtn.addEventListener("click", () => {
       isPaused = false;
@@ -1980,6 +2010,7 @@
 
     window.addEventListener("resize", resizeCanvas);
 
+    bindCapacitorLifecycleEvents();
     resizeCanvas();
     resetGame(true);
     requestAnimationFrame(loop);
