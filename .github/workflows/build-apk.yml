@@ -39,6 +39,21 @@ jobs:
           if [ -f icon.png ]; then cp icon.png assets/icon.png; fi
           npx @capacitor/assets generate --iconBackgroundColor '#f6f7f9' --iconBackgroundColorDark '#14171d' --android
 
+      - name: Bump Android versionCode and versionName automatically
+        run: |
+          GRADLE_FILE="android/app/build.gradle"
+          if [ ! -f "$GRADLE_FILE" ]; then
+            GRADLE_FILE="android/app/build.gradle.kts"
+          fi
+
+          NEW_CODE="${{ github.run_number }}"
+          NEW_NAME="1.0.${{ github.run_number }}"
+
+          sed -i -E "s/versionCode[[:space:]]+[0-9]+/versionCode $NEW_CODE/" "$GRADLE_FILE"
+          sed -i -E "s/versionName[[:space:]]+\"[^\"]+\"/versionName \"$NEW_NAME\"/" "$GRADLE_FILE"
+
+          echo "Updated $GRADLE_FILE -> versionCode=$NEW_CODE, versionName=$NEW_NAME"
+
       - name: Assemble Debug APK
         working-directory: android
         run: |
@@ -48,5 +63,5 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Mosquito-Aim-Fire-APK
+          name: Mosquito-Aim-Fire-v1.0.${{ github.run_number }}
           path: android/app/build/outputs/apk/debug/app-debug.apk
