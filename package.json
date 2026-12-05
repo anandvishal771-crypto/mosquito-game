@@ -1,0 +1,14 @@
+{
+  "name": "mosquito-aim-fire",
+  "version": "1.0.0",
+  "description": "Mosquito Aim & Fire Android APK via Capacitor",
+  "private": true,
+  "scripts": {
+    "build:app": "node build-www.js && npx cap add android || true && npx cap copy android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.0.0",
+    "@capacitor/cli": "^6.0.0",
+    "@capacitor/core": "^6.0.0"
+  }
+}
